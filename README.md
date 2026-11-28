@@ -3,7 +3,9 @@
 > **Sovereign, Framework-Free IPC & REST Security Bridge Between Google Gemini, Claude Code CLI, Codex, and Aider.**  
 > *Re-engineered zero-dependency alternative to AutoGen 0.4 — built for cross-model code execution, adversarial code review, and SKILL.md agent workflows.*
 
-[![Dual-Model-Airlock CI](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci.yml)
+[![Dual-Model-Airlock CI](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml)
+[![Security Scan](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/security-scan.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/security-scan.yml)
+[![Docker GHCR](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/docker-ghcr.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/docker-ghcr.yml)
 [![Website: Trishula Software](https://img.shields.io/badge/Trishula_Software-trishulasoftware.github.io-00e5ff?style=flat&logo=googlechrome&logoColor=white)](https://trishulasoftware.github.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](#)
