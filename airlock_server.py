@@ -45,7 +45,7 @@ class AirlockRequestHandler(BaseHTTPRequestHandler):
             return True
 
         auth_header = self.headers.get("Authorization", "")
-        token = ""
+        token: Optional[str] = None
         if auth_header.lower().startswith("bearer "):
             token = auth_header[7:].strip()
         elif self.headers.get("X-Airlock-Key"):
