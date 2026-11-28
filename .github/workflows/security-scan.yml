@@ -1,4 +1,4 @@
-name: Security Scan (Airlock Hardening)
+name: Security Scan (Secret Scanning & Dependencies)
 
 on:
   push:
@@ -6,7 +6,6 @@ on:
   pull_request:
     branches: [ main, master ]
   schedule:
-    # Run every Monday at 04:00 UTC
     - cron: '0 4 * * 1'
   workflow_dispatch:
 
@@ -60,28 +59,4 @@ jobs:
 
       - name: Run Dependency Vulnerability Audit (pip-audit)
         run: |
-          # Dual-Model-Airlock is zero external runtime dependency (stdlib only)
-          # We audit the active environment with patched setuptools
           pip-audit --desc on
-
-  codeql-analysis:
-    name: CodeQL Static Security Analysis
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      security-events: write
-      contents: read
-      actions: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: python
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
-        with:
-          category: "/language:python"

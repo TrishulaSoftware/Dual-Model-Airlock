@@ -1,4 +1,4 @@
-name: Cross-Platform Matrix (Linux, macOS, Windows)
+name: Cross-Platform Matrix (IPC & OS Resilience)
 
 on:
   push:
@@ -19,6 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Validates POSIX UDS sockets on Linux, BSD socket limits on macOS, and Win32 named pipes/sockets on Windows
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.11", "3.12"]
 
@@ -35,11 +36,11 @@ jobs:
         run: |
           python -m py_compile airlock_core.py airlock_bridge.py airlock_server.py cli.py test_airlock.py
 
-      - name: Run Unit & Differential Security Suite
+      - name: Run Unit, Security Perimeter & UDS/Socket Test Suite
         run: |
           python -m unittest discover -s . -p "test_*.py" -v
 
-      - name: Validate CLI Discovery & Execution
+      - name: Validate CLI Discovery & Execution Under Host OS Semantics
         run: |
           python cli.py workers
           python cli.py review airlock_core.py --worker mock
