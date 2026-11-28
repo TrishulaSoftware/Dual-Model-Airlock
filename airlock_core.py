@@ -5,6 +5,7 @@ Part of the Trishula Sovereign Architecture — https://trishulasoftware.github.
 """
 
 import hashlib
+import logging
 import os
 import re
 import uuid
@@ -13,6 +14,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+_log = logging.getLogger("airlock")
 
 
 class TaskStatus(str, Enum):
@@ -86,7 +89,8 @@ class AirlockSecurityPolicy:
                     if resolved_target == resolved_root or resolved_root in resolved_target.parents:
                         allowed = True
                         break
-                except Exception:
+                except (OSError, RuntimeError, ValueError) as exc:
+                    _log.warning("Skipping unresolvable allowed_cwd_root %r: %s", root, exc)
                     continue
             if not allowed:
                 return False, f"Working directory '{target_cwd}' is outside allowed_cwd_roots."

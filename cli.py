@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Dict, Optional
 
@@ -19,6 +20,14 @@ except ImportError:
     from airlock_bridge import AirlockBridge
     from airlock_core import AirlockTask
     from airlock_server import start_server
+
+
+def _safe_urlopen(req: urllib.request.Request, timeout: float = 30.0):
+    """urlopen restricted to http/https so file:/ and custom schemes can never be opened."""
+    scheme = urllib.parse.urlparse(req.full_url).scheme.lower()
+    if scheme not in ("http", "https"):
+        raise ValueError(f"Refusing non-HTTP(S) URL scheme: {scheme!r}")
+    return urllib.request.urlopen(req, timeout=timeout)  # nosec B310 - scheme validated above
 
 
 def _auth_headers(api_key: Optional[str] = None) -> Dict[str, str]:
@@ -33,7 +42,7 @@ def check_health(host: str = "127.0.0.1", port: int = 9090) -> bool:
     url = f"http://{host}:{port}/health"
     try:
         req = urllib.request.Request(url)
-        with urllib.request.urlopen(req, timeout=3) as resp:
+        with _safe_urlopen(req, timeout=3) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             print(f"[OK] Airlock Server is ONLINE at {url}")
             print(json.dumps(data, indent=2))
@@ -156,7 +165,7 @@ def main() -> None:
             ).encode("utf-8")
             req = urllib.request.Request(url, data=payload, headers=_auth_headers(args.api_key))
             try:
-                with urllib.request.urlopen(req) as resp:
+                with _safe_urlopen(req, timeout=args.timeout + 30) as resp:
                     print(resp.read().decode("utf-8"))
             except Exception as e:
                 print(f"[ERROR] Failed to dispatch to remote airlock: {e}")
@@ -184,7 +193,7 @@ def main() -> None:
         url = f"http://127.0.0.1:{args.port}/v1/task/{args.task_id}"
         try:
             req = urllib.request.Request(url, headers=_auth_headers(args.api_key))
-            with urllib.request.urlopen(req) as resp:
+            with _safe_urlopen(req) as resp:
                 print(resp.read().decode("utf-8"))
         except Exception as e:
             print(f"[ERROR] Unable to fetch task status: {e}")
@@ -193,7 +202,7 @@ def main() -> None:
         url = f"http://127.0.0.1:{args.port}/v1/cancel/{args.task_id}"
         try:
             req = urllib.request.Request(url, data=b"{}", headers=_auth_headers(args.api_key), method="POST")
-            with urllib.request.urlopen(req) as resp:
+            with _safe_urlopen(req) as resp:
                 print(resp.read().decode("utf-8"))
         except Exception as e:
             print(f"[ERROR] Unable to cancel task: {e}")

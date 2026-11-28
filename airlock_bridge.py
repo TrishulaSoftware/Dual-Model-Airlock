@@ -6,10 +6,11 @@ Part of the Trishula Sovereign Architecture — https://trishulasoftware.github.
 """
 
 import json
+import logging
 import os
 import shlex
 import shutil
-import subprocess
+import subprocess  # nosec B404 - required; every call uses shell=False with policy-validated argv
 import threading
 import time
 from datetime import datetime, timezone
@@ -19,6 +20,8 @@ try:
     from .airlock_core import AirlockResult, AirlockSecurityPolicy, AirlockTask, TaskStatus
 except ImportError:
     from airlock_core import AirlockResult, AirlockSecurityPolicy, AirlockTask, TaskStatus
+
+_log = logging.getLogger("airlock")
 
 
 class AirlockBridge:
@@ -92,7 +95,7 @@ class AirlockBridge:
     def _snapshot_git_Dirty_files(self, cwd: str) -> set[str]:
         """Returns modified/untracked file paths in cwd if inside a git worktree."""
         try:
-            proc = subprocess.run(
+            proc = subprocess.run(  # nosec B603 B607 - fixed argv, shell=False, git resolved via PATH by design
                 ["git", "status", "--porcelain"],
                 cwd=cwd,
                 capture_output=True,
@@ -107,7 +110,8 @@ class AirlockBridge:
                 if len(line) > 3:
                     files.add(line[3:].strip())
             return files
-        except Exception:
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            _log.debug("git status snapshot unavailable in %s: %s", cwd, exc)
             return set()
 
     def _append_audit_log(self, task: AirlockTask, result: AirlockResult) -> None:
@@ -127,8 +131,8 @@ class AirlockBridge:
             }
             with open(self.audit_log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(entry) + "\n")
-        except Exception:
-            pass
+        except (OSError, TypeError, ValueError) as exc:
+            _log.warning("Audit log write failed (%s): %s", self.audit_log_path, exc)
 
     def execute_task(self, task: AirlockTask, async_run: bool = False) -> AirlockResult:
         """Validates and dispatches a task synchronously or asynchronously."""
@@ -300,7 +304,7 @@ class AirlockBridge:
     ) -> AirlockResult:
         proc: Optional[subprocess.Popen] = None
         try:
-            proc = subprocess.Popen(
+            proc = subprocess.Popen(  # nosec B603 - argv validated by AirlockSecurityPolicy, shell=False
                 cmd,
                 cwd=working_dir,
                 stdout=subprocess.PIPE,
@@ -335,7 +339,7 @@ class AirlockBridge:
             if stripped.startswith("{") and stripped.endswith("}"):
                 try:
                     structured = json.loads(stripped)
-                except Exception:
+                except ValueError:
                     structured = None
 
             res = AirlockResult(
@@ -354,8 +358,8 @@ class AirlockBridge:
                 try:
                     proc.kill()
                     proc.communicate(timeout=2)
-                except Exception:
-                    pass
+                except (OSError, subprocess.SubprocessError) as exc:
+                    _log.debug("Cleanup of timed-out process failed: %s", exc)
             with self._lock:
                 self._processes.pop(task.task_id, None)
             duration = max(0.001, time.time() - start_time)
@@ -459,6 +463,6 @@ class AirlockBridge:
                     proc.wait(timeout=1.5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-            except Exception:
-                pass
+            except OSError as exc:
+                _log.debug("Process termination for %s failed: %s", task_id, exc)
         return True

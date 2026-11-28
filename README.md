@@ -3,9 +3,14 @@
 > **Sovereign, Framework-Free IPC & REST Security Bridge Between Google Gemini, Claude Code CLI, Codex, and Aider.**  
 > *Re-engineered zero-dependency alternative to AutoGen 0.4 — built for cross-model code execution, adversarial code review, and SKILL.md agent workflows.*
 
-[![Dual-Model-Airlock CI](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml)
+[![CI Verify](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml)
+[![Cross-Platform Matrix](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/cross-os-matrix.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/cross-os-matrix.yml)
+[![CodeQL](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/codeql.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/codeql.yml)
+[![Bandit](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/bandit-sast.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/bandit-sast.yml)
 [![Security Scan](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/security-scan.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/security-scan.yml)
 [![Docker GHCR](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/docker-ghcr.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/docker-ghcr.yml)
+[![Package Publish](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/package-publish.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/package-publish.yml)
+[![Dependency Review](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/dependency-review.yml)
 [![Website: Trishula Software](https://img.shields.io/badge/Trishula_Software-trishulasoftware.github.io-00e5ff?style=flat&logo=googlechrome&logoColor=white)](https://trishulasoftware.github.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](#)
@@ -148,6 +153,51 @@ print(review_res.stdout)
 | **Cryptographic Execution Receipts** | None | None | **SHA-256 `receipt_hash` + JSONL Audit Trail** |
 | **Memory Footprint** | ~350 MB | ~600 MB | **< 15 MB** |
 | **`SKILL.md` Agent Store Ready** | No | No | **Yes ([`SKILL.md`](SKILL.md) included)** |
+
+---
+
+## ⚙️ CI/CD, Security & Supply Chain
+
+Every push and pull request to `main` is proven by **8 GitHub Actions workflows** (all jobs enforce `timeout-minutes: 10` and `cancel-in-progress: true` to protect the free-tier quota):
+
+| Workflow | File | Triggers | What it proves |
+| :--- | :--- | :--- | :--- |
+| **CI Verify** | `ci-verify.yml` | push / PR | Zero-secret gate (`tokens.json`, `.env`, keys), `ruff` lint, syntax compile, full unit suite, CLI `workers` + `review` — Python 3.10 / 3.11 / 3.12 |
+| **Cross-Platform Matrix** | `cross-os-matrix.yml` | push / PR | Same suite on Ubuntu, macOS and Windows (Python 3.11 / 3.12), `fail-fast: false` |
+| **CodeQL SAST** | `codeql.yml` | push / PR / weekly | GitHub semantic analysis (`security-extended`, `security-and-quality`) → Security tab |
+| **Bandit SAST** | `bandit-sast.yml` | push / PR / weekly | Python AST security linter, SARIF uploaded to Security → Code scanning |
+| **Security Scan** | `security-scan.yml` | push / PR / weekly | TruffleHog verified-secret scan, `pip-audit`, zero-secret file gate |
+| **Dependency Review** | `dependency-review.yml` | pull requests | Blocks PRs adding vulnerable (>= moderate) or non-permissive-licence dependencies |
+| **Docker → GHCR** | `docker-ghcr.yml` | push to `main` / `v*.*.*` tags | Builds the hardened image and publishes it to GitHub Packages |
+| **Package Publish** | `package-publish.yml` | `v*.*.*` tags / manual | PEP 517 `build`, `twine check --strict`, `SHA256SUMS`, GitHub Release assets, PyPI via OIDC Trusted Publishing |
+
+> **Zero secrets in Git.** No API keys or tokens are stored in the repository. CI authenticates with the built-in `GITHUB_TOKEN` (GHCR) and OIDC (PyPI). Any CI-only secret belongs in *Settings → Secrets and variables → Actions*.
+
+### 🐳 Container image (GitHub Packages)
+
+```bash
+docker pull ghcr.io/trishulasoftware/dual-model-airlock:latest
+
+# Hardened runtime (read-only FS, no capabilities, resource-capped)
+docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --memory=256m --cpus=1.0 --pids-limit=32 \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  ghcr.io/trishulasoftware/dual-model-airlock:latest workers
+```
+
+The image runs as a non-root user, exposes `9090` and ships a `/health` HEALTHCHECK. Add `--network=none` for fully isolated runs, and never bake `tokens.json`, `.env` or API keys into image layers. Tags: `latest`, `sha-<short>`, and semver (`1.2.3`, `1.2`) on release tags.
+
+### 📦 Releasing
+
+```bash
+git tag v2.0.1 && git push origin v2.0.1
+```
+
+Tagging triggers `package-publish.yml` (wheel + sdist + `SHA256SUMS` attached to a GitHub Release, then PyPI via Trusted Publishing — configure the `pypi` environment and a Trusted Publisher for `dual-model-airlock` on PyPI first) and `docker-ghcr.yml` (semver image tags).
+
+### 🔒 Reporting findings
+
+Static-analysis results live under **Security → Code scanning**. Intentional patterns carry an inline justification (`# nosec`) — for example the `shell=False` subprocess calls gated by `AirlockSecurityPolicy`, and the http(s)-only URL helper in `cli.py`.
 
 ---
 
