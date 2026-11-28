@@ -3,6 +3,8 @@
 > **Sovereign, Framework-Free IPC & REST Security Bridge Between Google Gemini, Claude Code CLI, Codex, and Aider.**  
 > *Re-engineered zero-dependency alternative to AutoGen 0.4 — built for cross-model code execution, adversarial code review, and SKILL.md agent workflows.*
 
+[![PyPI Version](https://img.shields.io/pypi/v/dual-model-airlock.svg?color=blue)](https://pypi.org/project/dual-model-airlock/)
+[![Downloads](https://static.pepy.tech/badge/dual-model-airlock)](https://pepy.tech/project/dual-model-airlock)
 [![CI Verify](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/ci-verify.yml)
 [![Cross-Platform Matrix](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/cross-os-matrix.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/cross-os-matrix.yml)
 [![CodeQL](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/codeql.yml/badge.svg)](https://github.com/TrishulaSoftware/Dual-Model-Airlock/actions/workflows/codeql.yml)
