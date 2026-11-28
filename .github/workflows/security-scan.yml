@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   secret-scan:
-    name: Secret Scanning Perimeter (TruffleHog / Gitleaks)
+    name: Secret Scanning Perimeter (TruffleHog)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -56,15 +56,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install pip-audit & build dependencies
+      - name: Install latest setuptools, pip, pip-audit
         run: |
-          python -m pip install --upgrade pip
-          pip install pip-audit build
+          python -m pip install --upgrade pip "setuptools>=84.1.0" pip-audit
 
       - name: Run Dependency Vulnerability Audit (pip-audit)
         run: |
-          # Dual-Model-Airlock is zero-dependency (stdlib only)
-          # We audit the package setup / pyproject.toml environment
+          # Dual-Model-Airlock is zero external runtime dependency (stdlib only)
+          # We audit the active environment with patched setuptools
           pip-audit --desc on
 
   codeql-analysis:

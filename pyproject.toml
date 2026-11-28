@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [
-  { name = "Trishula Software", url = "https://trishulasoftware.github.io" }
+  { name = "Trishula Software", email = "trishulasoftware@gmail.com" }
 ]
 keywords = ["gemini", "claude-code", "ai-agents", "mcp", "ipc-bridge", "multi-agent", "autogen-alternative", "skill"]
 classifiers = [

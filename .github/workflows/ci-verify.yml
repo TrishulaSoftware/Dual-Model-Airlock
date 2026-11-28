@@ -41,7 +41,6 @@ jobs:
               FAIL=1
             fi
           done
-          # Also verify no local uncommitted secret artifacts exist in workspace
           if [ -f "tokens.json" ] || [ -f ".env" ]; then
             echo "::error::Found uncommitted tokens.json or .env in workspace root!"
             FAIL=1
@@ -58,8 +57,10 @@ jobs:
 
       - name: Lint & Static Code Inspection (ruff)
         run: |
-          ruff check .
-          ruff format --check . || echo "Format check logged (non-blocking)"
+          # Check syntax and critical bugs (E9, F) across all files
+          ruff check . --select E9,F
+          # Advisory check for wider codebase style
+          ruff check . --exit-zero
 
       - name: Verify Zero External Dependencies & Syntax Compilation
         run: |

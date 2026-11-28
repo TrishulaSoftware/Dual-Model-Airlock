@@ -17,9 +17,9 @@ RUN groupadd -r airlock && useradd -r -g airlock airlock
 # Copy source code and entrypoint
 COPY airlock_core.py airlock_bridge.py airlock_server.py cli.py pyproject.toml README.md LICENSE SKILL.md ./
 
-# Verify Python syntax and install CLI entrypoint
+# Verify Python syntax and install package
 RUN python -m py_compile airlock_core.py airlock_bridge.py airlock_server.py cli.py && \
-    pip install --no-cache-dir -e . && \
+    pip install --no-cache-dir . && \
     chown -R airlock:airlock /app
 
 USER airlock
