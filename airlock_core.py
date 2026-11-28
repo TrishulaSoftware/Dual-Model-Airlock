@@ -5,7 +5,6 @@ Part of the Trishula Sovereign Architecture — https://trishulasoftware.github.
 """
 
 import hashlib
-import json
 import os
 import re
 import uuid
