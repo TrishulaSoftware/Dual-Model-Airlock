@@ -49,15 +49,18 @@ jobs:
 
       - name: Generate Cryptographic SHA-256 Checksums
         run: |
+          mkdir -p checksums
           cd dist
-          sha256sum * > SHA256SUMS
-          cat SHA256SUMS
+          sha256sum * > ../checksums/SHA256SUMS
+          cat ../checksums/SHA256SUMS
 
       - name: Upload Build Artifacts to Actions
         uses: actions/upload-artifact@v7
         with:
           name: pypi-release-artifacts
-          path: dist/
+          path: |
+            dist/*
+            checksums/*
           retention-days: 30
 
       - name: Create GitHub Release with Attached Provenance (Tags Only)
@@ -66,6 +69,7 @@ jobs:
         with:
           files: |
             dist/*
+            checksums/*
           generate_release_notes: true
 
   publish-pypi:
@@ -85,11 +89,21 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: pypi-release-artifacts
-          path: dist/
+          path: release-payload/
+
+      - name: Filter Python Packages for PyPI
+        run: |
+          mkdir -p pypi-dist
+          # Only copy genuine python package distributions (.whl and .tar.gz)
+          cp release-payload/dist/*.whl pypi-dist/ 2>/dev/null || true
+          cp release-payload/dist/*.tar.gz pypi-dist/ 2>/dev/null || true
+          cp release-payload/*.whl pypi-dist/ 2>/dev/null || true
+          cp release-payload/*.tar.gz pypi-dist/ 2>/dev/null || true
+          ls -la pypi-dist/
 
       - name: Publish Package to PyPI (OIDC - Zero Secrets Stored)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: dist/
+          packages-dir: pypi-dist/
           skip-existing: true
           verbose: true
