@@ -1,5 +1,5 @@
 # Dual-Model-Airlock v2.0 - Sovereign Container Image
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 LABEL org.opencontainers.image.title="Dual-Model-Airlock" \
       org.opencontainers.image.description="Sovereign Framework-Free IPC & REST Security Bridge Between Gemini, Claude Code, Codex, and Aider" \
